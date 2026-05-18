@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="input-box">
+            <div class="input-container">
+                <input type="password" id="password" placeholder="Password">
+                <button type="submit" id="check-btn">Analyze</button>
+            </div>
+            <p id="message">Password is <span id="strength"></span></p>
+            <div id="suggestions"></div>
+        </div>
+    </div>
+    <script>
+        const pass = document.getElementById('password');
+        const msg = document.getElementById('message');
+        const str = document.getElementById('strength');
+        const checkBtn = document.getElementById('check-btn');
+        const suggestionsContainer = document.getElementById('suggestions');
+
+        function generateStrongPassword() {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
+            let password = "";
+            password += "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)];
+            password += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
+            password += "0123456789"[Math.floor(Math.random() * 10)];
+            password += "!@#$%^&*()_+~`|}{[]:;?><,./-="[Math.floor(Math.random() * 29)];
+
+            for (let i = 0; i < 8; i++) {
+                password += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return password.split('').sort(() => 0.5 - Math.random()).join('');
+        }
+
+        checkBtn.addEventListener('click', () => {
+            const value = pass.value;
+            if (value.length === 0) {
+                msg.style.display = 'none';
+                suggestionsContainer.innerHTML = '';
+                pass.style.borderColor = '#444';
+                return;
+            }
+
+            msg.style.display = 'block';
+            suggestionsContainer.innerHTML = '';
+
+            let complexityScore = 0;
+            if (value.length >= 8) complexityScore++;
+            if (/[a-z]/.test(value)) complexityScore++;
+            if (/[A-Z]/.test(value)) complexityScore++;
+            if (/[0-9]/.test(value)) complexityScore++;
+            if (/[^a-zA-Z0-9]/.test(value)) complexityScore++;
+
+            const hasRepeats = /(.)\1{2,}/.test(value);
+            if (!hasRepeats) complexityScore++;
+
+            if (value.length < 6 || complexityScore <= 3) {
+                str.innerHTML = 'weak';
+                pass.style.borderColor = '#ff4d4d';
+                msg.style.color = '#ff4d4d';
+                showSuggestions();
+            } else if (complexityScore >= 4 && complexityScore <= 5 && value.length >= 8) {
+                str.innerHTML = 'medium';
+                pass.style.borderColor = '#f9ca24';
+                msg.style.color = '#f9ca24';
+                showSuggestions();
+            } else {
+                str.innerHTML = 'strong';
+                pass.style.borderColor = '#6ab04c';
+                msg.style.color = '#6ab04c';
+            }
+        });
+
+        function showSuggestions() {
+            suggestionsContainer.innerHTML = '<p class="suggestion-title">Try these stronger alternatives:</p>';
+            const ul = document.createElement('ul');
+            for (let i = 0; i < 3; i++) {
+                const li = document.createElement('li');
+                li.textContent = generateStrongPassword();
+                ul.appendChild(li);
+            }
+            suggestionsContainer.appendChild(ul);
+        }
+    </script>
+</body>
+
+</html>
